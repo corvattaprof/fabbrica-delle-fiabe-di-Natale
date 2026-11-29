@@ -1,1 +1,532 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabbrica delle fiabe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caldo, giocoso, da LIM: poche parole grandi, tanta figura.
+   IDEA: un libro di fiabe che si costruisce scegliendo "ingredienti" come in una fabbrica di Natale.
+   PICTURE: paesaggio notturno innevato in SVG con alberi, casetta illuminata e neve che cade.
+   COLOUR and TYPE: notte blu profonda, neve bianca per le carte, rosso per l'azione, oro per la scelta; Fredoka + Nunito.
+   LAYOUT: una schermata per passo, griglia 3x2 di carte grandi, comandi in basso; su telefono 2 colonne. */
+:root{--night:#10234a;--snow:#f6f8ff;--ink:#10234a;--red:#d7263d;--red2:#a81b2e;--gold:#ffc93c;--gold2:#c9971c;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#22437f,var(--night) 65%) fixed var(--night);color:#fff;font:18px/1.5 'Nunito',system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2,.q,.btn,.card,.brand,.tile b{font-family:'Fredoka','Nunito',system-ui,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(4vw,16px);position:relative;z-index:2}
+.brand{font-weight:600;font-size:18px;color:var(--gold)}
+main{max-width:1180px;margin:0 auto;padding:4px max(4vw,16px) 56px;position:relative;z-index:2}
+.btn{font-weight:600;font-size:20px;line-height:1;border:0;border-radius:999px;padding:16px 26px;min-height:56px;cursor:pointer;background:var(--red);color:#fff;box-shadow:0 5px 0 var(--red2);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red2)}
+.btn.gold{background:var(--gold);color:var(--ink);box-shadow:0 5px 0 var(--gold2)}
+.btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+@media(max-width:600px){.wide{display:none}}
+#music[aria-pressed=true]{background:var(--gold);color:var(--ink);box-shadow:none}
+@media(max-width:600px){.brand{font-size:15px}.top .btn.small{padding:10px 12px;font-size:15px}}
+.btn.small{font-size:16px;min-height:44px;padding:10px 18px}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.big{font-size:clamp(20px,2.4vw,26px);padding:22px 34px}
+.btn:focus-visible,.card:focus-visible,textarea:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.hero{text-align:center}
+.scene{width:100vw;height:clamp(230px,32vw,440px);margin-left:calc(50% - 50vw)}
+.scene svg{width:100%;height:100%;display:block}
+.bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.tw{animation:tw 2.4s ease-in-out infinite}.tw2{animation-delay:1.2s}
+@keyframes tw{50%{opacity:.35}}
+h1{font-size:clamp(36px,5.6vw,64px);line-height:1.05;margin:18px 0 8px;text-wrap:balance}
+.lead{font-size:clamp(18px,2vw,22px);max-width:36em;margin:0 auto 26px;color:#dfe7ff}
+.row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.steps{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.dot{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:26px;border:2px dashed rgba(255,255,255,.35)}
+.dot.cur{border:3px solid var(--gold);background:rgba(255,201,60,.15)}
+.dot.done{background:var(--snow);border:0}
+.q{font-size:clamp(30px,4.2vw,48px);text-align:center;margin:14px 0 24px;line-height:1.1;text-wrap:balance}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.card{background:var(--snow);color:var(--ink);border:0;border-radius:22px;padding:18px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;box-shadow:0 6px 0 #c6d0ea,0 14px 26px rgba(0,0,0,.28);font-weight:600;font-size:clamp(17px,1.9vw,22px);line-height:1.2;text-align:center;transition:transform .15s,background .15s}
+.card:hover{transform:translateY(-3px)}
+.card .em{font-size:clamp(54px,7.5vw,88px);line-height:1}
+.card.on{background:var(--gold);box-shadow:0 6px 0 var(--gold2),0 0 0 5px #fff;transform:scale(1.05)}
+.nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:30px}
+.bag{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:0 0 30px}
+.tile{background:var(--snow);color:var(--ink);border-radius:20px;padding:14px 8px;text-align:center;box-shadow:0 6px 0 #c6d0ea}
+.tile small{display:block;font-size:14px;color:#4a5a80;font-weight:700}
+.tile .em{font-size:clamp(44px,5vw,64px);line-height:1.15;display:block}
+.tile b{font-weight:600;font-size:17px;line-height:1.2;display:block}
+.book{background:var(--snow);color:var(--ink);border-radius:26px;padding:clamp(20px,4vw,48px);box-shadow:0 10px 0 #c6d0ea,0 20px 40px rgba(0,0,0,.3);max-width:900px;margin:0 auto}
+.book h2{font-size:clamp(28px,3.6vw,42px);line-height:1.1;margin:0 0 18px;color:var(--red2);text-wrap:balance}
+.pg{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start;padding:12px;border-radius:16px;font-size:clamp(19px,2vw,23px);line-height:1.55;transition:background .3s}
+.pg .em{font-size:46px;line-height:1.1;text-align:center}
+.pg p{margin:0}
+.pg.reading{background:#fff0bd}
+.sec{border-top:2px dashed #c6d0ea;padding:18px 0 6px}
+.sec h3{font-family:'Fredoka',sans-serif;font-weight:600;font-size:clamp(22px,2.4vw,28px);margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sec h3 span{font-size:34px}
+.hint{color:#4a5a80;margin:4px 0 10px;font-size:18px}
+textarea,input[type=text]{width:100%;font:18px/1.5 'Nunito',sans-serif;border:2px solid #c6d0ea;border-radius:14px;padding:12px 14px;color:var(--ink);background:#fff}
+textarea{min-height:110px;resize:vertical}
+input[type=text]{font-family:'Fredoka',sans-serif;font-size:24px;font-weight:600}
+.note{font-size:15px;color:#4a5a80;margin:6px 0 0}
+.status{min-height:28px;text-align:center;color:var(--gold);margin-top:14px;font-weight:700}
+.tools{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.75;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,110vh)}}
+@keyframes pop{50%{transform:scale(1.12)}}
+.card.on{animation:pop .4s}
+.lvl{font:600 15px 'Fredoka',sans-serif;background:var(--gold);color:var(--ink);border-radius:999px;padding:6px 14px}
+.top .right{display:flex;gap:10px;align-items:center}
+.pick-lv{font-size:clamp(24px,2.8vw,32px);margin:6px 0 16px}
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:820px;margin:0 auto}
+.lvbtn{background:var(--snow);color:var(--ink);border:0;border-radius:24px;padding:22px 18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 7px 0 #c6d0ea,0 16px 30px rgba(0,0,0,.3);font-family:'Nunito',sans-serif;transition:transform .15s}
+.lvbtn:hover{transform:translateY(-3px)}.lvbtn:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.lvbtn .em{font-size:60px;line-height:1}.lvbtn b{font:600 clamp(22px,2.6vw,28px)/1.15 'Fredoka',sans-serif}.lvbtn small{font-size:16px;color:#4a5a80}
+.fz{display:inline-block;font:600 14px 'Fredoka',sans-serif;background:#e3eaf8;color:#22437f;border-radius:999px;padding:3px 12px;margin-bottom:6px}
+@media(max-width:600px){.levels{grid-template-columns:minmax(0,1fr)}}
+.top{position:relative;z-index:20}
+.panel{position:absolute;right:max(4vw,16px);top:68px;z-index:6;background:var(--snow);color:var(--ink);border-radius:20px;padding:18px;width:min(400px,calc(100vw - 32px));box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.panel label{display:block;font-weight:700;margin:12px 0 6px}
+.panel select{width:100%;font:16px 'Nunito',sans-serif;padding:10px;border-radius:12px;border:2px solid #c6d0ea;min-height:44px;color:var(--ink);background:#fff}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;font-weight:700}
+.panel .row{gap:6px}
+.opt{font:600 15px 'Fredoka',sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid #c6d0ea;background:#fff;color:var(--ink);cursor:pointer}
+.opt.on{background:var(--gold);border-color:var(--gold2)}
+.tip{font-size:15px;color:#4a5a80;margin:8px 0 0;line-height:1.4}
+.ver{display:inline-block;font:600 15px 'Fredoka',sans-serif;background:var(--gold);color:var(--ink);border-radius:999px;padding:4px 14px;margin-bottom:10px}
+.book.flip{animation:flip .6s ease}
+@keyframes flip{0%{opacity:0;transform:rotateY(70deg)}100%{opacity:1;transform:none}}
+.tile.edit{border:0;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tile.edit:hover{transform:translateY(-3px)}.tile.edit:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.tile .chg{margin-top:6px;font:600 14px 'Fredoka',sans-serif;background:#e3eaf8;color:#22437f;border-radius:999px;padding:3px 12px}
+.tile.miss{background:#fff0bd;box-shadow:0 6px 0 var(--gold2)}
+.sub{text-align:center;color:#dfe7ff;margin:-12px 0 18px}
+.warn{text-align:center;background:var(--gold);color:var(--ink);font-weight:700;border-radius:16px;padding:10px 16px;max-width:640px;margin:14px auto 0}
+.fhead{font:600 clamp(22px,2.4vw,28px)/1.2 'Fredoka',sans-serif;color:var(--red2);margin:8px 0 10px}
+@media(prefers-reduced-motion:reduce){.bob,.tw{animation:none}.book.flip{animation:none}.snow{display:none}.card.on{animation:none}}
+@media(max-width:820px){.bag{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bag{grid-template-columns:repeat(2,minmax(0,1fr))}.pg{grid-template-columns:44px minmax(0,1fr)}.pg .em{font-size:34px}.dot{width:42px;height:42px;font-size:22px}.nav .btn{flex:1 1 40%}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<header class="top">
+  <div class="brand">La fabbrica delle fiabe</div>
+  <div class="right"><span class="lvl" id="lvl" hidden></span><button class="btn ghost small" id="music" aria-pressed="false" aria-expanded="false" aria-controls="mpanel">♪ Musica</button><button class="btn ghost small" id="voice" aria-expanded="false" aria-controls="vpanel">Voce</button></div>
+  <div class="panel" id="vpanel" hidden role="dialog" aria-label="Impostazioni della voce">
+    <div class="prow"><b>La voce narrante</b><button class="btn small" id="vclose" aria-label="Chiudi">Chiudi</button></div>
+    <label for="vsel">Scegli la voce</label>
+    <select id="vsel"></select>
+    <p class="tip">Le voci con la stella sono le più naturali.</p>
+    <p class="tip" id="vwarn" hidden>Su questo dispositivo non ho trovato voci italiane da elencare: l'app userà la voce italiana predefinita, se c'è. Provate con Microsoft Edge o con Chrome.</p>
+    <div class="prow"><span>Velocità</span><div class="row"><button class="opt" data-rate="0.7">Lenta</button><button class="opt" data-rate="0.95">Normale</button><button class="opt" data-rate="1.2">Vivace</button></div></div>
+    <div class="prow"><span>Leggere le scelte dei bambini</span><button class="opt on" id="vauto" aria-pressed="true">Sì</button></div>
+    <button class="btn gold small" id="vtest">Prova la voce</button>
+    <p class="tip" id="vnone" hidden>Questo browser non legge ad alta voce.</p>
+    <p class="tip">Consiglio: sulla LIM aprite l'app con <b>Microsoft Edge</b>, che ha voci italiane molto più naturali (Elsa, Isabella, Diego). E ricordate che la voce più bella resta quella della maestra!</p>
+  </div>
+  <div class="panel" id="mpanel" hidden role="dialog" aria-label="Impostazioni della musica">
+    <div class="prow"><b>Musica e suoni</b><button class="btn small" id="mclose" aria-label="Chiudi">Chiudi</button></div>
+    <div class="prow"><span>Musica di sottofondo</span><button class="opt" id="mtoggle" aria-pressed="false">No</button></div>
+    <label for="msel">Melodia</label>
+    <select id="msel"></select>
+    <p class="tip">Suona in stile campanelle e slitta. Si abbassa quando parla la voce e si ferma mentre la classe scrive.</p>
+    <div class="prow"><span>Effetti sonori</span><button class="opt on" id="vsfx" aria-pressed="true">Sì</button></div>
+  </div>
+</header>
+<main id="app" aria-live="polite"></main>
 
+<script>
+{
+const PROT=[
+ {e:'🦌',l:'Nuvola la renna',n:'Nuvola',d:'una piccola renna',g:'f'},
+ {e:'🧝',l:"Bartolo l'elfo",n:'Bartolo',d:'un elfo pasticcione',g:'m'},
+ {e:'⛄',l:'Fiocco il pupazzo di neve',n:'Fiocco',d:'un pupazzo di neve',g:'m'},
+ {e:'🧚',l:'Lucina la fatina',n:'Lucina',d:'una fatina luminosa come una stella',g:'f'},
+ {e:'🧸',l:"Bruno l'orsetto di peluche",n:'Bruno',d:'un orsetto di peluche',g:'m'},
+ {e:'👧',l:'Sofia la bambina',n:'Sofia',d:'una bambina coraggiosa',g:'f'}];
+const LUOGHI=[
+ {e:'🎅',l:'Il laboratorio di Babbo Natale',t:'nel laboratorio dei giocattoli di Babbo Natale',desc:'dove gli elfi lavoravano giorno e notte'},
+ {e:'🎄',l:'La piazza del grande albero',t:'nella piazza del paese',desc:'dove si alzava il grande albero di Natale, tutto addobbato di palline e nastri dorati'},
+ {e:'🛍️',l:'Il mercatino di Natale',t:'tra le casette di legno del mercatino di Natale',desc:'dove profumava di castagne e di zucchero filato'},
+ {e:'🔥',l:'La casa con il camino',t:'in una casa con le calze appese al camino',desc:'dove il fuoco scoppiettava allegro'},
+ {e:'🌲',l:'Il bosco innevato',t:'in un grande bosco coperto di neve',desc:'dove gli abeti aspettavano il Natale con il cappello bianco'},
+ {e:'🏘️',l:'Il paese sotto la neve',t:'in un piccolo paese sotto la neve',desc:'dove ogni finestra brillava di lucine colorate'}];
+const ANT=[
+ {e:'🌬️',l:'Il Vento Brontolone',n:'il Vento Brontolone',d:'il Vento Brontolone, un vento gelido che brontolava sempre',a:'al Vento Brontolone',di:'del Vento Brontolone',g:'m',why:'perché nessuno mi invitava mai alle feste di Natale'},
+ {e:'🧙‍♀️',l:'La Strega del Gelo',n:'la Strega del Gelo',d:'la Strega del Gelo, che non sopportava il Natale',a:'alla Strega del Gelo',di:'della Strega del Gelo',g:'f',why:'perché nessuno mi aveva mai invitata a festeggiare il Natale'},
+ {e:'🐭',l:'Il Topo Ladruncolo',n:'il Topo Ladruncolo',d:'il Topo Ladruncolo, piccolo ma furbissimo',a:'al Topo Ladruncolo',di:'del Topo Ladruncolo',g:'m',why:'perché nessuno mi aveva mai appeso una calza'},
+ {e:'🐱',l:'Il Gatto Dispettoso',n:'il Gatto Dispettoso',d:'il Gatto Dispettoso, che faceva scherzi a tutti',a:'al Gatto Dispettoso',di:'del Gatto Dispettoso',g:'m',why:"perché volevo anch'io un posto vicino all'albero"},
+ {e:'🐺',l:'Il Lupo Freddoloso',n:'il Lupo Freddoloso',d:'il Lupo Freddoloso, che aveva sempre freddo e sempre il muso',a:'al Lupo Freddoloso',di:'del Lupo Freddoloso',g:'m',why:'perché nessuno mi aveva mai detto: vieni a scaldarti con noi'},
+ {e:'🎩',l:'Il Signor Grigione',n:'il Signor Grigione',d:'il Signor Grigione, che detestava i colori e le feste',a:'al Signor Grigione',di:'del Signor Grigione',g:'m',why:'perché nessuno mi aveva mai fatto un regalo'}];
+const GUAI=[
+ {e:'📜',l:'Ruba la lista dei regali',tit:'la lista dei regali',p:'rubò la lunga lista dei regali di Babbo Natale',fix:'la lista dei regali tornò nelle mani di Babbo Natale, senza che mancasse nemmeno un nome'},
+ {e:'🛷',l:'Le renne non volano più',tit:'le renne che non volavano',p:'fece un incantesimo, e le renne di Babbo Natale non riuscirono più a volare',fix:'le renne si sollevarono in cielo, leggere come piume'},
+ {e:'🎁',l:'Scioglie i fiocchi dei regali',tit:'i regali senza fiocchi',p:'sciolse tutti i fiocchi dei regali e mescolò i biglietti con i nomi',fix:'i fiocchi si riannodarono da soli e ogni biglietto tornò sul regalo giusto'},
+ {e:'🔔',l:'Ruba le campanelle della slitta',tit:'le campanelle della slitta',p:"rubò le campanelle d'argento della slitta, e senza di loro la slitta non poteva volare",fix:'le campanelle tornarono sulla slitta e suonarono allegre: din, don, dan'},
+ {e:'💡',l:"Spegne le luci dell'albero",tit:"l'albero spento",p:'spense tutte le luci del grande albero di Natale',fix:"le luci dell'albero si riaccesero tutte insieme, rosse, verdi e dorate"},
+ {e:'🧦',l:'Ruba le calze dal camino',tit:'le calze sparite',p:'rubò tutte le calze appese ai camini',fix:'ogni calza tornò appesa al suo camino, pronta per i regali'}];
+const DON=[
+ {e:'🤶',l:'Mamma Natale',d:'Mamma Natale, con il grembiule sporco di farina',N:'Mamma Natale',g:'f',prova:'aiutarmi a decorare i biscotti per gli elfi.',ok:P=>`${P.n} decorò i biscotti con stelline di zucchero e glassa colorata: uno più bello dell'altro!`},
+ {e:'👴',l:"Ambrogio l'elfo anziano",d:'Ambrogio, il più vecchio degli elfi',N:'Ambrogio',g:'m',prova:"aiutarmi a impacchettare l'ultimo regalo, che è grande come una casa!",ok:P=>`${P.n} prese carta, nastro e forbici, e impacchettò il regalo con un fiocco enorme.`},
+ {e:'🦉',l:'Il gufo saggio',d:'un gufo saggio',N:'il gufo',g:'m',prova:'rispondere al mio indovinello: chi porta i regali a Natale, ma non suona mai il campanello?',ok:P=>`${P.n} ci pensò un po' e poi gridò: «Babbo Natale!» Risposta giusta!`},
+ {e:'🐦',l:'Il pettirosso',d:'un pettirosso infreddolito',N:'il pettirosso',g:'m',prova:'trovare il mio nido, che il vento ha nascosto tra i rami.',ok:P=>`${P.n} cercò ramo dopo ramo, finché trovò il nido e ci rimise dentro il pettirosso, al calduccio.`},
+ {e:'🦊',l:'La volpe',d:'una volpe tutta infreddolita',N:'la volpe',g:'f',prova:'dividere con me la tua cioccolata calda.',ok:P=>`${P.n} le versò metà della sua cioccolata calda, ancora fumante.`},
+ {e:'🐿️',l:'Lo scoiattolo',d:'uno scoiattolo indaffarato',N:'lo scoiattolo',g:'m',prova:'aiutarmi ad addobbare il mio piccolo albero di Natale.',ok:P=>`${P.n} appese pigne, bacche rosse e fiocchi su ogni ramo: l'albero dello scoiattolo era bellissimo!`}];
+const OGG=[
+ {e:'🔮',l:'La palla di neve magica',d:'una palla di vetro con la neve',g:'f',use:(A,gA)=>`scosse la palla di vetro: dentro cominciò a nevicare, e la neve uscì e danzò tutto intorno ${A.a}. ${cap(A.n)} restò a bocca aperta.`},
+ {e:'⭐',l:"La stella d'oro dell'albero",d:"la stella d'oro dell'albero",g:'f',use:(A,gA)=>`sollevò la stella d'oro: la sua luce calda arrivò fino al cuore ${A.di}, che all'improvviso non si sentì più ${gA('arrabbiato','arrabbiata')}.`},
+ {e:'🎀',l:'Il nastro magico',d:'un nastro rosso magico',g:'m',use:(A,gA)=>`fece con il nastro rosso un fiocco bellissimo e lo regalò ${A.a}. Era il primo regalo che ${A.n} riceveva in vita sua!`},
+ {e:'🍪',l:'Il biscotto di pan di zenzero',d:'un biscotto di pan di zenzero',g:'m',use:(A,gA)=>`offrì il biscotto di pan di zenzero ${A.a}. Era così buono che ${A.n} ne chiese un altro pezzetto, e poi un altro ancora.`},
+ {e:'🧣',l:'La sciarpa colorata',d:'una sciarpa colorata',g:'f',use:(A,gA)=>`avvolse la sciarpa colorata intorno al collo ${A.di}. Era così calda e morbida che ${A.n} smise subito di tremare e di brontolare.`},
+ {e:'🕯️',l:'La candela che non si spegne',d:'una candela che non si spegneva mai',g:'f',use:(A,gA)=>`accese la candela e la porse ${A.a}. «Così non avrai più freddo né buio» disse. ${cap(A.n)} sorrise per la prima volta.`}];
+const STEPS=[
+ {k:'P',q:"Chi è l'eroe della storia?",c:['Eroe','Eroe'],list:PROT},
+ {k:'L',q:'Dove vive?',c:['Luogo','Luogo'],list:LUOGHI},
+ {k:'A',q:'Chi combina i dispetti?',c:['Il dispettoso','Antagonista'],list:ANT},
+ {k:'G',q:'Che guaio combina?',c:['Il guaio','Danneggiamento'],list:GUAI},
+ {k:'D',q:"Chi aiuta l'eroe?",c:['Chi aiuta','Donatore'],list:DON},
+ {k:'O',q:'Quale dono magico riceve?',c:['Il dono magico','Oggetto magico'],list:OGG}];
+const FUNZ=['Situazione iniziale','Danneggiamento',"Partenza dell'eroe",'Il donatore e la prova','Il dono magico',"La sfida con l'antagonista",'Vittoria e riparazione del danno','Ritorno e festa'];
+const NS=STEPS.length;
+
+const app=document.getElementById('app');
+const vbtn=document.getElementById('voice');
+const lvl=document.getElementById('lvl');
+const canSpeak='speechSynthesis' in window;
+let S, voiceOn=true, voice=null, locked=false, advT=null, readTok=0;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const reset=()=>{if(advT){clearTimeout(advT);advT=null}locked=false;S={step:0,lv:null,sel:{},story:null,edit:false,warn:'',w:{t:'',s:[]}}};
+reset();
+const prim=()=>S.lv==='p';
+
+let VS={uri:null,rate:.95};try{Object.assign(VS,JSON.parse(localStorage.getItem('fiabe-voce')||'{}'))}catch(e){}
+if(![.7,.95,1.2].includes(VS.rate))VS.rate=.95;
+const saveVS=()=>{try{localStorage.setItem('fiabe-voce',JSON.stringify(VS))}catch(e){}};
+const vscore=v=>(/natural|neural|online|premium|enhanced/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(/elsa|isabella|alice|federica|paola|diego|giuseppe|luca/i.test(v.name)?1:0);
+let itv=[];
+let allV=0;
+function pickVoice(){let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}allV=vs.length;
+ itv=vs.filter(v=>/^it([-_]|$)/i.test(v.lang||'')||/ital/i.test(v.name||'')).sort((a,b)=>vscore(b)-vscore(a));
+ voice=itv.find(v=>v.voiceURI===VS.uri)||itv[0]||null;fillPanel()}
+function fillPanel(){const sel=document.getElementById('vsel');if(!sel)return;
+ sel.innerHTML=itv.length?itv.map((v,i)=>`<option value="${i}">${v.name.replace(/[<>&"]/g,'')}${vscore(v)>=4?' ★':''}</option>`).join(''):`<option>${allV?'Voce italiana predefinita del dispositivo':'Sto cercando le voci…'}</option>`;
+ const w=document.getElementById('vwarn');if(w)w.hidden=!!itv.length||!allV;
+ if(voice)sel.value=String(itv.indexOf(voice));
+ document.querySelectorAll('[data-rate]').forEach(b=>b.classList.toggle('on',+b.dataset.rate===VS.rate))}
+if(canSpeak){pickVoice();try{speechSynthesis.addEventListener?speechSynthesis.addEventListener('voiceschanged',pickVoice):(speechSynthesis.onvoiceschanged=pickVoice)}catch(e){try{speechSynthesis.onvoiceschanged=pickVoice}catch(e2){}}
+ let tries=0;const vt=setInterval(()=>{if(itv.length||++tries>20){clearInterval(vt);return}pickVoice()},500)}
+function speak(t,queue,force,dlg){
+  if(!canSpeak||(!voiceOn&&!force))return null;
+  try{if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';if(voice)u.voice=voice;
+   u.rate=dlg?Math.min(VS.rate+.08,1.4):VS.rate;u.pitch=dlg?1.3:1;
+   if(u.addEventListener){u.addEventListener('start',()=>duck(true));u.addEventListener('end',()=>duck(false));u.addEventListener('error',()=>duck(false))}duck(true);
+   speechSynthesis.speak(u);return u}catch(e){return null}
+}
+function hush(){readTok++;try{canSpeak&&speechSynthesis.cancel()}catch(e){}duck(false)}
+const JB=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[76,1],[74,1],[74,1],[76,1],[74,2],[79,2],
+ [76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[79,1],[79,1],[77,1],[74,1],[72,4]];
+const DECK=[[79,1.5],[77,.5],[76,1],[74,1],[72,1],[74,1],[76,1],[72,1],[74,.5],[76,.5],[77,.5],[74,.5],[76,1.5],[74,.5],[72,1],[71,1],[72,2],
+ [79,1.5],[77,.5],[76,1],[74,1],[72,1],[74,1],[76,1],[72,1],[74,.5],[76,.5],[77,.5],[74,.5],[76,1.5],[74,.5],[72,1],[71,1],[72,2]];
+const WW=[[67,1],[72,1],[72,.5],[74,.5],[72,.5],[71,.5],[69,1],[69,1],[69,1],[74,1],[74,.5],[76,.5],[74,.5],[72,.5],[71,1],[67,1],[67,1],[76,1],[76,.5],[77,.5],[76,.5],[74,.5],[72,1],[69,1],[67,.5],[67,.5],[69,1],[74,1],[71,1],[72,3]];
+const TANN=[[67,1],[72,.75],[72,.25],[72,1.5],[74,.5],[76,.75],[76,.25],[76,1.5],[76,.5],[74,.5],[76,.5],[77,1],[71,1],[74,1],[72,2]];
+const SONGS=[{bpm:150,m:4,off:0,n:JB,r:[48,48,48,48,53,48,50,55,48,48,48,48,53,48,55,48]},{bpm:112,m:4,off:0,n:DECK,r:[48,48,55,48,48,48,55,48]},{bpm:132,m:3,off:1,n:WW,r:[48,53,50,55,52,45,53,55,48]},{bpm:96,m:3,off:1,n:TANN,r:[48,48,55,48,48]}];
+const MSONG=['Jingle Bells','Deck the Halls','We Wish You a Merry Christmas','O Tannenbaum','Tutte, una dopo l\'altra'];
+const mStyle=0;let mSong=0;try{const v=localStorage.getItem('fiabe-melodia');if(v!==null&&+v>=0&&+v<MSONG.length)mSong=+v}catch(e){}
+const firstSong=()=>mSong<4?mSong:0;
+let songBeat=0,accBeat=0,padI=0,NB=null;
+let AC=null,musG=null,sfxG=null,musicOn=false,sfxOn=true,schedT=null,nextT=0,songI=0,noteI=0,ducked=false,unduckT=null;
+function ac(){
+ if(!AC){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
+  const master=AC.createGain();master.connect(AC.destination);
+  const dl=AC.createDelay();dl.delayTime.value=.22;const fb=AC.createGain();fb.gain.value=.28;dl.connect(fb);fb.connect(dl);
+  const wet=AC.createGain();wet.gain.value=.3;dl.connect(wet);wet.connect(master);
+  musG=AC.createGain();musG.gain.value=0;musG.connect(master);musG.connect(dl);
+  sfxG=AC.createGain();sfxG.gain.value=.5;sfxG.connect(master);sfxG.connect(dl)}catch(e){AC=null;return null}}
+ try{if(AC.state==='suspended'){const pr=AC.resume();if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}
+ return AC}
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function bell(dest,f,t,dur,vol){
+ const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();
+ o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*2;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(vol*.18,t+.004);g2.gain.exponentialRampToValueAtTime(.0001,t+dur*.45);
+ o.connect(g);g.connect(dest);o2.connect(g2);g2.connect(dest);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05)}
+function tn(f,t,d,type,v,a){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(a||.01));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(musG);o.start(t);o.stop(t+d+.05)}
+function nz(t,d,v,hp){if(!NB){const n=AC.sampleRate,b=AC.createBuffer(1,n,n),x=b.getChannelData(0);for(let k=0;k<n;k++)x[k]=Math.random()*2-1;NB=b}
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(musG);s.start(t);s.stop(t+d+.02)}
+function tri(r,t,d,type,v,a){[0,4,7].forEach(k=>tn(hz(r+k),t,d,type,v,a))}
+function mel(f,t,d){
+ if(mStyle===0){tn(f,t,d*1.2,'triangle',.22);tn(f*2,t,.25,'sine',.05)}
+ else if(mStyle===1){tn(f,t,Math.max(1.2,d*2),'sine',.2,.01);tn(f*2,t,.6,'sine',.04)}
+ else if(mStyle===2)tn(f,t,.22,'triangle',.28,.004);
+ else if(mStyle===3)tn(f,t,Math.min(d*.9,.5),'square',.06,.004)}
+function acc(k,t,b,s){const bar=Math.max(0,Math.floor((k-s.off)/s.m)),r=s.r[Math.min(bar,s.r.length-1)],bb=((k-s.off)%s.m+s.m)%s.m;
+ if(mStyle===0){nz(t,.12,.12,6000);if(bb===0||(s.m===4&&bb===2))tn(hz(bb?r+7:r),t,.4,'triangle',.18)}
+ else if(mStyle===1){if(bb===0)tri(r+12,t,b*s.m*1.05,'sine',.045,.06)}
+ else if(mStyle===2){if(bb===0||(s.m===4&&bb===2))tn(hz(r),t,.25,'triangle',.2,.004);else tri(r+12,t,.18,'triangle',.05,.004)}
+ else if(mStyle===3){tn(hz(r-12+(k%2?12:0)),t,b*.8,'square',.04,.004);if(k%2)nz(t,.05,.06,8000)}}
+function sched(){if(!AC)return;const ahead=AC.currentTime+.35;
+ if(mStyle===4){const P=[48,45,41,43];while(nextT<ahead){const r=P[padI%4];[0,7,12,16].forEach(k=>tn(hz(r+k+12),nextT,3.2,'sine',.05,1));if(padI%2===0)tn(hz(84+[0,4,7,12][(padI/2|0)%4]),nextT+.9,2,'sine',.07,.01);padI++;nextT+=2.2}return}
+ while(nextT<ahead){const s=SONGS[songI],n=s.n[noteI],b=60/s.bpm;
+  mel(hz(n[0]),nextT,n[1]*b);
+  while(accBeat<songBeat+n[1]-1e-6){acc(accBeat,nextT+(accBeat-songBeat)*b,b,s);accBeat++}
+  nextT+=n[1]*b;songBeat+=n[1];noteI++;
+  if(noteI>=s.n.length){noteI=0;songBeat=0;accBeat=0;songI=mSong<4?mSong:(songI+1)%SONGS.length;nextT+=b*3}}}
+function setSong(v){mSong=v;try{localStorage.setItem('fiabe-melodia',v)}catch(e){}
+ if(AC&&schedT){noteI=0;songBeat=0;accBeat=0;songI=firstSong();nextT=AC.currentTime+.4}}
+function musicTarget(){if(!AC||!musG)return;const quiet=S&&S.step===NS+3;const v=(!musicOn||quiet)?0:(ducked?.13:.55);try{musG.gain.setTargetAtTime(v,AC.currentTime,.25)}catch(e){}}
+function startMusic(){if(!ac())return false;if(!schedT){noteI=0;songBeat=0;accBeat=0;songI=firstSong();padI=0;nextT=AC.currentTime+.15;schedT=setInterval(sched,100)}musicTarget();return true}
+function stopMusic(){musicTarget();setTimeout(()=>{if(!musicOn&&schedT){clearInterval(schedT);schedT=null}},900)}
+function duck(on){if(unduckT){clearTimeout(unduckT);unduckT=null}if(on){if(!ducked){ducked=true;musicTarget()}}else unduckT=setTimeout(()=>{ducked=false;musicTarget()},700)}
+function sfx(kind){if(!sfxOn||!ac())return;const t=AC.currentTime+.01;
+ try{
+ if(kind==='tap'){bell(sfxG,1318.5,t,.35,.35);bell(sfxG,1568,t+.07,.45,.3)}
+ else if(kind==='dindon'){bell(sfxG,784,t,1.2,.4);bell(sfxG,659.3,t+.35,1.5,.4)}
+ else if(kind==='magic'){[1046.5,1318.5,1568,2093].forEach((f,i)=>bell(sfxG,f,t+i*.08,.6,.25))}
+ else if(kind==='pop'){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(320,t+.12);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.0001,t+.15);o.connect(g);g.connect(sfxG);o.start(t);o.stop(t+.2)}
+ }catch(e){}}
+document.addEventListener('pointerdown',()=>{if(sfxOn||musicOn)ac()});
+
+const sent=t=>(t.match(/[^.!?…]+[.!?…]*\s*/g)||[t]).map(x=>x.trim()).filter(Boolean);
+const segs=(t,i)=>t.split(/(«[^»]*»)/).filter(x=>x.trim()).flatMap(x=>{const d=x.startsWith('«')?1:0;return sent(d?x.slice(1,-1):x).map(s=>({t:s,d,i}))});
+function readSeq(items,onStep,onDone,start,startChar,onPos){
+  hush();const tok=readTok;
+  const nx=(k,c0)=>{if(tok!==readTok)return;if(k>=items.length){onStep(-1,k);onDone();return}onStep(items[k].i,k);
+    c0=c0||0;const txt=items[k].t.slice(c0);
+    const u=speak(txt,true,true,items[k].d);if(!u){onDone(true);return}
+    u.onboundary=e=>{if(tok===readTok&&onPos&&(!e.name||e.name==='word'))onPos(k,c0+e.charIndex)};
+    u.onend=()=>{if(tok===readTok)setTimeout(()=>nx(k+1,0),items[k+1]&&items[k+1].i!==items[k].i?450:150)};u.onerror=()=>{if(tok===readTok)nx(k+1,0)}};
+  nx(start||0,startChar||0);
+}
+
+function build(s,lv,ver){ver=ver||0;
+  const {P,L,A,G,D,O}=s;
+  const gP=(m,f)=>P.g==='f'?f:m, gA=(m,f)=>A.g==='f'?f:m, gD=(m,f)=>D.g==='f'?f:m;
+  const ems=[L.e,G.e,P.e,D.e,O.e,A.e,'✨','🎅'];
+  const pv=D.prova.replace(/\.$/,'');
+  const where=rnd(['dietro una collina innevata','in fondo a una grotta di ghiaccio','in cima a un vecchio abete','sul tetto più alto del paese']);
+  let V;
+  if(lv==='p') V=[
+   [`Era la vigilia di Natale. ${cap(L.t)}, ${L.desc}, viveva ${P.n}, ${P.d}. Nell'aria c'era profumo di biscotti e di cioccolata calda, e tutti aspettavano la mezzanotte, quando Babbo Natale sarebbe partito con la slitta carica di regali.`,
+    `C'era una volta ${P.n}, ${P.d}, che viveva ${L.t}, ${L.desc}. Quella sera era la vigilia di Natale: le lucine brillavano, si sentivano i canti e ${P.n} non vedeva l'ora che arrivasse la mezzanotte.`,
+    `Mancavano poche ore a Natale. ${P.n}, ${P.d}, che viveva ${L.t}, aiutava a preparare la grande festa: c'erano ghirlande da appendere, biscotti da sfornare e regali da incartare.`],
+   [`Ma proprio quella sera arrivò ${A.d}, e ${G.p}. «Quest'anno niente Natale!» ${rnd(['rise','sghignazzò'])} ${A.n}, e sparì nel buio.`,
+    `Mentre tutti erano indaffarati, arrivò in punta di piedi ${A.d}, e ${G.p}. «Ah ah! Adesso sì che il Natale è rovinato!» ridacchiò ${A.n}.`,
+    `All'improvviso si sentì un grido: ${A.n} ${G.p}! Babbo Natale si mise le mani nei capelli: «Così stanotte non potrò portare i regali ai bambini!»`],
+   [`${P.n} guardò l'orologio: mancavano poche ore alla mezzanotte. «Andrò a cercare ${A.n} e salverò il Natale!» disse, e si mise in cammino nella neve.`,
+    `${P.n} capì che toccava a ${gP('lui','lei')}. Si mise il berretto di lana, salutò gli amici e partì nella notte, mentre le prime stelle si accendevano in cielo.`,
+    `«Non siate tristi!» disse ${P.n} agli amici. «Troverò ${A.n} e tornerò prima di mezzanotte, promesso!» E partì senza perdere un minuto.`],
+   [`Lungo la strada ${P.n} incontrò ${D.d}. «Posso darti qualcosa che ti aiuterà» disse ${D.N}, «ma prima devi ${D.prova}» ${D.ok(P)}`,
+    `Dopo un lungo cammino nella neve, ${P.n} incontrò ${D.d}. «Ho un dono di Natale per te» disse ${D.N}, «ma prima devi ${D.prova}» ${D.ok(P)}`],
+   [`${cap(D.N)} fu ${gD('contento','contenta')}: «${gP('Sei stato bravo','Sei stata brava')}! Ecco il tuo dono di Natale: ${O.d}. ${O.g==='f'?'Usala':'Usalo'} con il cuore, e vedrai.»`,
+    `«Hai un cuore generoso, proprio come il Natale» disse ${D.N}. «Prendi ${O.d}. Quando avrai bisogno di aiuto, ricordati di ${O.g==='f'?'usarla':'usarlo'}.»`],
+   [`Finalmente, ${where}, ${P.n} trovò ${A.n}. «Non mi farai cambiare idea!» ${rnd(['gridò','brontolò'])} ${A.n}. Allora ${P.n} ${O.use(A,gA)}`,
+    `Mancava solo un'ora a mezzanotte quando, ${where}, ${P.n} trovò ${A.n}. «Che cosa vuoi da me?» ${rnd(['sbuffò','brontolò'])} ${A.n}. ${P.n} non rispose, ma ${O.use(A,gA)}`],
+   [`«Facevo i dispetti ${A.why}» confessò ${A.n} a bassa voce. «Allora festeggia il Natale con noi!» disse ${P.n}. E proprio in quel momento ${G.fix}.`,
+    `${cap(A.n)} abbassò lo sguardo. «Scusa… facevo i dispetti ${A.why}.» ${P.n} ${gA('gli','le')} sorrise: «Da stasera non sarai più ${gA('solo','sola')}: il Natale è di tutti.» E in un attimo ${G.fix}.`],
+   [`A mezzanotte in punto la slitta di Babbo Natale si alzò in volo, tra il tintinnio delle campanelle. Intorno all'albero c'erano tutti: ${P.n}, ${D.N} e anche ${A.n}, che per la prima volta trovò un regalo con il suo nome. Buon Natale a tutti!`,
+    `${P.n} tornò a casa appena in tempo: la slitta partì a mezzanotte e i regali arrivarono in ogni casa. Quella notte, sotto l'albero, c'era un pacchetto anche per ${A.n}. E da quel Natale nessuno fece più dispetti. Buon Natale!`]];
+  else V=[
+   [`Era la vigilia di Natale. ${P.n}, ${P.d}, viveva ${L.t}.`,`C'era una volta ${P.n}, ${P.d}. Era la vigilia di Natale e ${P.n} era ${gP('felicissimo','felicissima')}.`,`Che festa ${L.t}! Era la vigilia di Natale e ${P.n}, ${P.d}, cantava felice.`],
+   [`Ma arrivò ${A.n}. ${cap(A.n)} ${G.p}! «Niente Natale!» disse ${A.n}.`,`Ma quella notte ${A.n} ${G.p}. Oh no! Babbo Natale non poteva partire!`,`Arrivò ${A.n}, ${gA('dispettoso','dispettosa')}, e ${G.p}! Che guaio!`],
+   [`${P.n} disse: «Ci penso io! Salverò il Natale!» E partì nella neve.`,`«Rimetterò tutto a posto prima di mezzanotte!» disse ${P.n}, e si mise in cammino.`,`${P.n} mise il berretto di lana e partì subito.`],
+   [`Per strada incontrò ${D.d}. «Prima devi ${pv}» disse ${D.N}. ${D.ok(P)}`,`Lungo il sentiero c'era ${D.d}. «Ho un regalo per te, ma prima devi ${pv}» disse ${D.N}. ${D.ok(P)}`],
+   [`${cap(D.N)} regalò a ${P.n} ${O.d}. «Grazie!» disse ${P.n}.`,`«${gP('Bravo','Brava')}!» disse ${D.N}, e ${gP('gli','le')} regalò ${O.d}.`],
+   [`Ecco ${A.n}! ${P.n} ${O.use(A,gA)}`,`Finalmente ${P.n} trovò ${A.n}, e ${O.use(A,gA)}`],
+   [`«Scusa» disse ${A.n}. «Facevo i dispetti ${A.why}.» E subito ${G.fix}!`,`${cap(A.n)} disse: «Scusa! Facevo i dispetti ${A.why}.» E ${G.fix}!`],
+   [`A mezzanotte la slitta di Babbo Natale partì. E sotto l'albero c'era un regalo anche per ${A.n}! Buon Natale!`,`Tutti fecero festa intorno all'albero, anche ${A.n}. Buon Natale a tutti!`,`Babbo Natale partì in tempo e i regali arrivarono a tutti i bambini. Buon Natale!`]];
+  const T=[`${P.n} e ${G.tit}`];
+  return{ver,title:T[ver%T.length],pars:V.map((v,i)=>({e:ems[i],f:FUNZ[i],t:v[(ver+i)%v.length]}))};
+}
+function rebuild(){return build(S.sel,S.lv,S.story?S.story.ver+1:0)}
+
+const SCENE=`<svg viewBox="-250 0 1300 340" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paesaggio innevato di notte con abeti e una casetta illuminata">
+<defs><radialGradient id="glow"><stop offset="0" stop-color="#fff6d0" stop-opacity=".8"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>
+<linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdd9f3"/></linearGradient>
+<g id="tree"><rect x="-6" y="-4" width="12" height="20" fill="#5a3a22"/><polygon points="0,-96 -40,0 40,0" fill="#1f7a52"/><polygon points="0,-96 0,0 40,0" fill="#14583a"/><polygon points="0,-96 -24,-42 24,-42" fill="#fff" opacity=".9"/><circle cx="-14" cy="-20" r="4" fill="#d7263d"/><circle cx="12" cy="-34" r="4" fill="#ffc93c"/><circle cx="18" cy="-10" r="4" fill="#d7263d"/></g></defs>
+<circle cx="650" cy="92" r="70" fill="url(#glow)"/><circle cx="650" cy="92" r="30" fill="#fff6d0"/><g fill="#ffc93c"><circle cx="80" cy="40" r="3"/><circle cx="190" cy="90" r="2"/><circle cx="300" cy="30" r="3"/><circle cx="420" cy="75" r="2"/><circle cx="520" cy="25" r="3"/><circle cx="760" cy="140" r="2"/><circle cx="40" cy="130" r="2"/><path d="M360 120l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/></g>
+<path d="M-250 205 Q-80 175 100 200 Q250 172 400 212 T900 190 Q980 180 1050 192 V340 H-250Z" fill="#a9bde6" opacity=".6"/>
+<use href="#tree" transform="translate(70 212) scale(.55)"/><use href="#tree" transform="translate(300 202) scale(.6)"/><use href="#tree" transform="translate(345 208) scale(.45)"/><use href="#tree" transform="translate(770 200) scale(.5)"/>
+<path d="M-250 262 Q-60 236 100 262 Q250 222 520 262 T900 246 Q980 238 1050 250 V340 H-250Z" fill="url(#hill)"/>
+<g transform="translate(470 192)"><rect x="66" y="-6" width="16" height="34" fill="#7a2b22"/><rect x="0" y="34" width="110" height="62" fill="#c0392b"/><rect x="55" y="34" width="55" height="62" fill="#9c2c20"/><polygon points="-12,38 55,-8 122,38" fill="#fff"/><polygon points="55,-8 122,38 55,38" fill="#e3eaf8"/><rect x="16" y="50" width="26" height="24" rx="3" fill="#ffd866"/><rect x="72" y="58" width="22" height="38" rx="3" fill="#5a3a22"/></g>
+<use href="#tree" transform="translate(150 262)"/><use href="#tree" transform="translate(250 258) scale(.8)"/><use href="#tree" transform="translate(700 262) scale(.9)"/>
+<g><rect x="330" y="262" width="30" height="26" fill="#d7263d"/><rect x="342" y="262" width="6" height="26" fill="#ffc93c"/><rect x="364" y="270" width="24" height="18" fill="#ffc93c"/><rect x="374" y="270" width="5" height="18" fill="#d7263d"/></g>
+<use href="#tree" transform="translate(-40 255) scale(.85)"/><use href="#tree" transform="translate(-190 255)"/><use href="#tree" transform="translate(-120 200) scale(.55)"/><use href="#tree" transform="translate(960 250) scale(.9)"/><use href="#tree" transform="translate(1020 205) scale(.5)"/><g fill="#ffc93c"><circle cx="-180" cy="60" r="3"/><circle cx="-60" cy="110" r="2"/><circle cx="900" cy="60" r="3"/><circle cx="1000" cy="120" r="2"/></g><use href="#tree" transform="translate(860 250) scale(.8)"/><use href="#tree" transform="translate(830 205) scale(.5)"/>
+<g transform="translate(-40,4)"><g class="bob"><g fill="#ffc93c"><circle cx="402" cy="178" r="3"/><circle cx="384" cy="190" r="2.6"/><circle cx="364" cy="201" r="2.2"/><circle cx="343" cy="211" r="1.8"/><circle cx="322" cy="220" r="1.5"/><path d="M420 160l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g><path d="M516 146L592 126M612 114L672 104" fill="none" stroke="#ffc93c" stroke-width="1.6"/><g transform="translate(470,152)">
+<path d="M-60 22H40Q55 22 58 8M-60 22Q-72 22 -72 10" fill="none" stroke="#ffc93c" stroke-width="5"/>
+<rect x="-40" y="10" width="5" height="12" fill="#ffc93c"/><rect x="22" y="10" width="5" height="12" fill="#ffc93c"/>
+<circle cx="-38" cy="-30" r="17" fill="#8a5a2b"/><path d="M-38 -47A17 17 0 0 1 -38 -13Z" fill="#6e4423"/>
+<rect x="-54" y="-52" width="14" height="12" fill="#d7263d"/><rect x="-49" y="-52" width="4" height="12" fill="#ffc93c"/>
+<rect x="-37" y="-57" width="12" height="15" fill="#ffc93c"/><rect x="-33" y="-57" width="4" height="15" fill="#d7263d"/>
+<polygon points="-12,-18 18,-18 14,-46 -8,-46" fill="#c0392b"/><polygon points="3,-18 18,-18 14,-46 3,-46" fill="#9c2c20"/>
+<rect x="-11" y="-31" width="28" height="5" fill="#2b1d1d"/><rect x="0" y="-32" width="6" height="7" fill="#ffc93c"/>
+<polygon points="14,-42 18,-46 31,-60 27,-62" fill="#c0392b"/><circle cx="30" cy="-63" r="4.5" fill="#1f7a52"/>
+<circle cx="3" cy="-56" r="10" fill="#ffd9b8"/>
+<polygon points="-9,-55 15,-55 11,-40 3,-35 -5,-40" fill="#ffffff"/><polygon points="3,-55 15,-55 11,-40 3,-35" fill="#e3eaf8"/>
+<polygon points="-3,-53 3,-55 9,-53 3,-50" fill="#ffffff"/>
+<circle cx="-0.5" cy="-59" r="1.5" fill="#2a1a10"/><circle cx="6.5" cy="-59" r="1.5" fill="#2a1a10"/><circle cx="3" cy="-55.5" r="2" fill="#f2a58a"/>
+<polygon points="-10,-63 16,-63 28,-80" fill="#c0392b"/><polygon points="3,-63 16,-63 28,-80" fill="#9c2c20"/>
+<rect x="-12" y="-67" width="30" height="6" fill="#ffffff"/><circle cx="29" cy="-81" r="4.5" fill="#ffffff"/>
+<polygon points="-56,-20 30,-20 46,-5 46,12 -50,12 -56,0" fill="#c0392b"/><polygon points="-5,-20 30,-20 46,-5 46,12 -5,12" fill="#9c2c20"/>
+<rect x="-56" y="-23" width="86" height="5" fill="#ffc93c"/><rect x="-50" y="2" width="96" height="3" fill="#ffc93c"/>
+</g><g transform="translate(580,130)">
+<g fill="#5a3a22"><polygon points="-14,6 -10,6 -16,22 -20,22"/><polygon points="-6,7 -2,7 -4,23 -8,23"/><polygon points="8,7 12,7 18,21 14,21"/><polygon points="14,4 18,4 26,16 22,16"/></g>
+<polygon points="-19,-5 -27,-11 -22,-1" fill="#f1e3cf"/>
+<ellipse cx="0" cy="0" rx="20" ry="11" fill="#8a5a30"/><path d="M-20 0A20 11 0 0 0 20 0Z" fill="#6e4423"/>
+<rect x="6" y="-10" width="5" height="20" fill="#ffc93c"/>
+<polygon points="11,-6 19,-25 27,-21 20,-2" fill="#8a5a30"/><polygon points="19,-25 27,-21 20,-2 17,-8" fill="#6e4423"/>
+<polygon points="17,-31 33,-27 38,-20 21,-18" fill="#8a5a30"/><polygon points="25,-23 38,-20 21,-18" fill="#6e4423"/>
+<circle cx="38" cy="-21" r="2.6" fill="#2a1a10"/><circle cx="25" cy="-26" r="1.7" fill="#2a1a10"/>
+<polygon points="18,-28 10,-32 17,-23" fill="#6e4423"/>
+<g fill="none" stroke="#e6c79c" stroke-width="3"><path d="M20 -30L16 -42L10 -46M16 -42L20 -49"/><path d="M26 -29L28 -43L34 -48M28 -43L24 -50"/></g>
+</g><g transform="translate(660,108)">
+<g fill="#5a3a22"><polygon points="-14,6 -10,6 -16,22 -20,22"/><polygon points="-6,7 -2,7 -4,23 -8,23"/><polygon points="8,7 12,7 18,21 14,21"/><polygon points="14,4 18,4 26,16 22,16"/></g>
+<polygon points="-19,-5 -27,-11 -22,-1" fill="#f1e3cf"/>
+<ellipse cx="0" cy="0" rx="20" ry="11" fill="#9a6a3c"/><path d="M-20 0A20 11 0 0 0 20 0Z" fill="#7a4f2a"/>
+<rect x="6" y="-10" width="5" height="20" fill="#ffc93c"/>
+<polygon points="11,-6 19,-25 27,-21 20,-2" fill="#9a6a3c"/><polygon points="19,-25 27,-21 20,-2 17,-8" fill="#7a4f2a"/>
+<polygon points="17,-31 33,-27 38,-20 21,-18" fill="#9a6a3c"/><polygon points="25,-23 38,-20 21,-18" fill="#7a4f2a"/>
+<circle cx="38" cy="-21" r="2.6" fill="#2a1a10"/><circle cx="25" cy="-26" r="1.7" fill="#2a1a10"/>
+<polygon points="18,-28 10,-32 17,-23" fill="#7a4f2a"/>
+<g fill="none" stroke="#e6c79c" stroke-width="3"><path d="M20 -30L16 -42L10 -46M16 -42L20 -49"/><path d="M26 -29L28 -43L34 -48M28 -43L24 -50"/></g>
+</g></g></g></svg>`;
+
+
+const card=(it,i,on)=>`<button class="card${on?' on':''}" data-a="pick" data-i="${i}"><span class="em" aria-hidden="true">${it.e}</span><span>${it.l}</span></button>`;
+const tile=(it,c,i,ed)=>{const inner=it?`<small>${c}</small><span class="em" aria-hidden="true">${it.e}</span><b>${it.l}</b>`:`<small>${c}</small><span class="em" aria-hidden="true">❓</span><b>Manca!</b>`;
+ return ed?`<button class="tile edit${it?'':' miss'}" data-a="edit" data-k="${i}" aria-label="Cambia: ${c}">${inner}<span class="chg">${it?'Cambia':'Scegli'}</span></button>`:`<div class="tile">${inner}</div>`};
+const tiles=ed=>STEPS.map((s,i)=>tile(S.sel[s.k],s.c[prim()?1:0],i,ed)).join('');
+const missing=()=>STEPS.findIndex(s=>!S.sel[s.k]);
+const dots=()=>`<div class="steps" aria-label="Passo ${S.step} di ${NS}">${STEPS.map((s,i)=>{const v=S.sel[s.k];const c=i+1===S.step?'cur':v?'done':'';return`<div class="dot ${c}" aria-hidden="true">${v?v.e:''}</div>`}).join('')}</div>`;
+
+function vStart(){return`<section class="hero"><div class="scene">${SCENE}</div>
+<h1>La fabbrica delle fiabe di Natale</h1>
+<p class="lead">È la vigilia di Natale e qualcuno ha combinato un guaio: riuscirà il vostro eroe a salvare la festa prima che Babbo Natale parta a mezzanotte?</p>
+<h2 class="pick-lv">Per chi è la storia?</h2>
+<div class="levels"><button class="lvbtn" data-a="lv" data-v="i"><span class="em" aria-hidden="true">🧸</span><b>Scuola dell'infanzia</b></button>
+<button class="lvbtn" data-a="lv" data-v="p"><span class="em" aria-hidden="true">📚</span><b>Scuola primaria</b></button></div></section>`}
+function vStep(){const st=STEPS[S.step-1],cur=S.sel[st.k];
+ const w=S.warn;S.warn='';
+ return`${dots()}${w?`<p class="warn" role="alert">${w}</p>`:''}<h2 class="q">${st.q}</h2>
+<div class="grid">${st.list.map((it,i)=>card(it,i,cur===it)).join('')}</div>
+<div class="nav"><button class="btn ghost" data-a="back">← Indietro</button><div class="row"><button class="btn gold" data-a="rand">A sorpresa!</button>${S.step===1?'<button class="btn gold" data-a="allrand">Tutto a sorpresa</button>':''}</div><button class="btn" data-a="next"${cur?'':' disabled'}>${S.edit?'Fatto ✓':'Avanti →'}</button></div>`}
+function vRecap(){return`<h2 class="q">Ecco gli ingredienti della vostra fiaba!</h2>
+<p class="sub">Toccate una carta per cambiarla.${prim()?' Con questi 6 ingredienti la fiaba seguirà le 8 funzioni di Propp.':''}</p>
+<div class="bag">${tiles(true)}</div>
+<div class="row"><button class="btn big" data-a="story">Raccontami la storia</button><button class="btn gold big" data-a="write">La scriviamo noi</button></div>
+<div class="nav"><button class="btn ghost" data-a="back">← Cambia qualcosa</button><button class="btn ghost" data-a="new">Ricomincia</button></div>`}
+function vStory(){const s=S.story;return`<article class="book"><h2>${s.title}</h2>
+${s.pars.map((p,i)=>`<div class="pg"><span class="em" aria-hidden="true">${p.e}</span><div>${prim()?`<span class="fz">${i+1} · ${p.f}</span>`:''}<p>${p.t}</p></div></div>`).join('')}</article>
+<div class="tools"><button class="btn big" data-a="read" id="readbtn">Leggi ad alta voce</button><button class="btn ghost" data-a="restart" id="restartbtn" hidden>Dall'inizio</button><button class="btn gold" data-a="write">Ora la scriviamo noi</button></div>
+<div class="status" id="msg"></div>
+<div class="nav"><button class="btn ghost" data-a="back">← Ingredienti</button><button class="btn ghost" data-a="new">Nuova storia</button></div>`}
+function secs(){const{P,L,A,G,D,O}=S.sel;
+ if(!prim())return[
+  {h:"C'era una volta…",e:P.e+L.e,hint:`Chi è ${P.n}? Dove vive?`},
+  {h:'Un giorno…',e:A.e+G.e,hint:`Arriva ${A.n}: che cosa combina?`},
+  {h:'Per fortuna…',e:D.e+O.e,hint:`Chi aiuta ${P.n}? Che dono riceve? Come lo usa?`},
+  {h:'Alla fine…',e:'🎅',hint:'Come si salva il Natale? Che regalo riceve il dispettoso?'}];
+ const H=[`Chi è ${P.n}? Dove vive? Come si prepara la vigilia di Natale?`,`Che cosa combina ${A.n}? Come reagiscono tutti?`,`Perché ${P.n} decide di partire? Quanto tempo manca alla mezzanotte?`,`Chi incontra lungo la strada? Quale prova deve superare?`,`Che cosa riceve in dono? Che potere ha ${O.d}?`,`Dove trova ${A.n}? Come usa il dono magico?`,`Perché ${A.n} faceva i dispetti? Come si rimette tutto a posto?`,`Babbo Natale parte in tempo? Come si festeggia? Che regalo riceve ${A.n}?`];
+ const E=[P.e+L.e,A.e+G.e,'🎒',D.e,O.e,A.e,'✨','🎉'];
+ return FUNZ.map((f,i)=>({h:`${i+1} · ${f}`,e:E[i],hint:H[i]}))}
+function vWrite(){return`<article class="book"><h2>Scriviamo la nostra fiaba</h2>
+<p class="hint"><b>I nostri ingredienti</b></p>
+<div class="bag">${tiles()}</div>
+${prim()?'<p class="fhead">La fiaba in 8 funzioni di Propp</p>':''}<label for="wt" class="hint">Il titolo</label><input type="text" id="wt" placeholder="Il titolo della fiaba">
+${secs().map((s,i)=>`<div class="sec"><h3><span aria-hidden="true">${s.e}</span>${s.h}</h3><p class="hint" id="h${i}">${s.hint}</p><textarea id="w${i}" aria-labelledby="h${i}"></textarea></div>`).join('')}
+<p class="note">${prim()?'Si può scrivere tutti insieme alla LIM o dividere le funzioni tra piccoli gruppi.':"L'insegnante scrive sotto dettatura della classe."}</p></article>
+<div class="tools"><button class="btn big" data-a="readw" id="readbtn">Leggi ad alta voce</button><button class="btn ghost" data-a="restart" id="restartbtn" hidden>Dall'inizio</button><button class="btn gold" data-a="copy">Copia il testo</button><button class="btn gold" data-a="story">Guarda la fiaba dell'app</button></div>
+<div class="status" id="msg"></div>
+<div class="nav"><button class="btn ghost" data-a="back">← Ingredienti</button><button class="btn ghost" data-a="new">Nuova storia</button></div>`}
+
+function view(){RP={key:'',k:0,c:0,playing:false};
+ const last=NS+3;
+ app.innerHTML=S.step===0?vStart():S.step<=NS?vStep():S.step===NS+1?vRecap():S.step===NS+2?vStory():vWrite();
+ lvl.textContent=S.lv?(prim()?'Primaria':'Infanzia'):'';lvl.hidden=!S.lv;
+ if(S.step===last){const n=secs().length;while(S.w.s.length<n)S.w.s.push('');
+  const t=document.getElementById('wt');t.value=S.w.t;t.oninput=()=>S.w.t=t.value;
+  for(let i=0;i<n;i++){const a=document.getElementById('w'+i);a.value=S.w.s[i];a.oninput=()=>S.w.s[i]=a.value}}
+ window.scrollTo({top:0});
+}
+function go(n){if(advT){clearTimeout(advT);advT=null}locked=false;
+ if(n>NS){const m=missing();if(m>=0){S.warn='Manca ancora '+["l'eroe",'il luogo','il dispettoso','il guaio','chi aiuta','il dono magico'][m]+': sceglietelo qui!';n=m+1}else S.edit=false}
+ if(S.step>NS+1)hush();const prev=S.step;S.step=n;view();musicTarget();
+ if(n===NS+1)sfx('dindon');else if(n===NS+2)sfx('magic');else if(n!==prev)sfx('pop');
+ if(n>=1&&n<=NS)speak(STEPS[n-1].q,true);
+ if(n===NS+1)speak('Ecco gli ingredienti della vostra fiaba!',true)}
+const msg=t=>{const m=document.getElementById('msg');if(m)m.textContent=t};
+function choose(i){if(locked)return;const st=STEPS[S.step-1],it=st.list[i];S.sel[st.k]=it;S.story=null;
+ app.querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('on',j===i));
+ const nb=app.querySelector('[data-a=next]');if(nb)nb.disabled=false;
+ sfx('tap');speak(it.l);locked=true;const from=S.step;advT=setTimeout(()=>{advT=null;locked=false;if(S.step===from)go(S.edit?NS+1:from+1)},1400)}
+let RP={key:'',k:0,c:0,playing:false};
+function setReadBtn(st){const b=document.getElementById('readbtn'),r=document.getElementById('restartbtn');
+ if(b)b.textContent=st==='play'?'Ferma la lettura':st==='pause'?'Riprendi la lettura':'Leggi ad alta voce';if(r)r.hidden=st!=='pause'}
+function readBlocks(texts,els,key,fromStart){
+ if(!canSpeak){msg('La lettura ad alta voce non è disponibile su questo dispositivo.');return}
+ const items=texts.flatMap((t,i)=>segs(t,i));
+ const clear=()=>els.forEach(e=>e&&e.classList.remove('reading'));
+ if(RP.playing&&!fromStart){hush();RP.playing=false;setReadBtn('pause');return}
+ const resume=!fromStart&&RP.key===key&&(RP.k>0||RP.c>0)&&RP.k<items.length;const start=resume?RP.k:0,sc=resume?RP.c:0;
+ RP.key=key;RP.playing=true;setReadBtn('play');
+ readSeq(items,(i,k)=>{RP.k=k;RP.c=0;els.forEach((e,j)=>e&&e.classList.toggle('reading',j===i));if(els[i])els[i].scrollIntoView({block:'nearest',behavior:'smooth'})},
+  fail=>{clear();RP.playing=false;RP.k=0;RP.c=0;setReadBtn('idle');if(fail)msg('La lettura ad alta voce non è disponibile su questo dispositivo.')},start,sc,(k,c)=>{RP.k=k;RP.c=c});
+}
+function readStory(fs){const els=[...app.querySelectorAll('.pg')];readBlocks([S.story.title,...S.story.pars.map(p=>p.t)],[null,...els],'s'+S.story.title,fs)}
+function readWrite(fs){const parts=[S.w.t,...S.w.s].map(x=>x.trim()).filter(Boolean);if(!parts.length){msg('Scrivete prima qualcosa, poi lo leggo!');return}readBlocks(parts,[],'w'+parts.join('|'),fs)}
+
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+ if(a==='lv'){S.lv=b.dataset.v;go(1)}
+ else if(a==='allrand'){STEPS.forEach(s=>S.sel[s.k]=rnd(s.list));S.story=null;go(NS+1)}
+ else if(a==='pick')choose(+b.dataset.i);
+ else if(a==='rand'){const st=STEPS[S.step-1];choose(Math.floor(Math.random()*st.list.length))}
+ else if(a==='next'){if(S.sel[STEPS[S.step-1].k])go(S.edit?NS+1:S.step+1)}
+ else if(a==='edit'){S.edit=true;go(+b.dataset.k+1)}
+ else if(a==='back'){if(S.edit&&S.step<=NS)go(NS+1);else go(S.step>NS+1?NS+1:Math.max(0,S.step-1))}
+ else if(a==='story'){if(!S.story)S.story=build(S.sel,S.lv,0);go(NS+2)}
+ else if(a==='again'){hush();S.story=rebuild();view();const bk=app.querySelector('.book');bk.classList.add('flip');msg('Versione '+(S.story.ver+1)+': stessi ingredienti, parole nuove!')}
+ else if(a==='write')go(NS+3);
+ else if(a==='new'){hush();reset();go(0)}
+ else if(a==='read')readStory(false);
+ else if(a==='restart'){if(S.step===NS+2)readStory(true);else readWrite(true)}
+ else if(a==='readw')readWrite(false);
+ else if(a==='copy'){if(!S.w.s.some(x=>x.trim())){msg("Non c'è ancora niente da copiare.");return}
+  const body=S.w.s.map(x=>x.trim()).filter(Boolean);
+  const txt=[S.w.t.trim()||'La nostra fiaba di Natale',...body].join('\n\n');
+  try{navigator.clipboard.writeText(txt).then(()=>(sfx('magic'),msg('Testo copiato! Potete incollarlo in un documento e stamparlo.')),()=>msg('Non riesco a copiare: selezionate il testo e copiatelo a mano.'))}catch(err){msg('Non riesco a copiare: selezionate il testo e copiatelo a mano.')}}
+});
+const vp=document.getElementById('vpanel');
+const mbtn=document.getElementById('music'),mp=document.getElementById('mpanel'),mtog=document.getElementById('mtoggle');
+const msel=document.getElementById('msel');msel.innerHTML=MSONG.map((n,k)=>`<option value="${k}">${n}</option>`).join('');msel.value=String(mSong);
+function setMusic(on){musicOn=on;if(musicOn&&!startMusic())musicOn=false;else if(!musicOn)stopMusic();
+ mbtn.setAttribute('aria-pressed',musicOn);mtog.textContent=musicOn?'Sì':'No';mtog.classList.toggle('on',musicOn);mtog.setAttribute('aria-pressed',musicOn)}
+msel.addEventListener('change',()=>{setSong(+msel.value);if(!musicOn)setMusic(true)});
+const closeP=(p,b)=>{p.hidden=true;b.setAttribute('aria-expanded',false)};
+mbtn.addEventListener('click',()=>{closeP(vp,vbtn);mp.hidden=!mp.hidden;mbtn.setAttribute('aria-expanded',!mp.hidden)});
+vbtn.addEventListener('click',()=>{closeP(mp,mbtn);vp.hidden=!vp.hidden;vbtn.setAttribute('aria-expanded',!vp.hidden);if(!vp.hidden){if(canSpeak)pickVoice();else fillPanel()}});
+mp.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='mclose')closeP(mp,mbtn);
+ else if(b.id==='mtoggle')setMusic(!musicOn);
+ else if(b.id==='vsfx'){sfxOn=!sfxOn;b.textContent=sfxOn?'Sì':'No';b.classList.toggle('on',sfxOn);b.setAttribute('aria-pressed',sfxOn);if(sfxOn)sfx('tap')}});
+vp.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='vclose')closeP(vp,vbtn);
+ else if(b.id==='vauto'){voiceOn=!voiceOn;b.textContent=voiceOn?'Sì':'No';b.setAttribute('aria-pressed',voiceOn);if(!voiceOn)hush()}
+ else if(b.dataset.rate){VS.rate=+b.dataset.rate;saveVS();fillPanel();if(canSpeak)readSeq(segs(VS.rate<.9?'Così leggo piano piano, per i più piccoli.':VS.rate>1?'Così leggo in modo vivace e allegro!':'Così leggo a velocità normale.',0),()=>{},()=>{})}
+ else if(b.id==='vtest'){if(!canSpeak)return;readSeq(segs("C'era una volta una piccola renna. «Oh no!» esclamò. «Chi ha rubato la stella cometa?»",0),()=>{},()=>{})}});
+document.addEventListener('click',e=>{if(!vp.hidden&&!vp.contains(e.target)&&!vbtn.contains(e.target))closeP(vp,vbtn);if(!mp.hidden&&!mp.contains(e.target)&&!mbtn.contains(e.target))closeP(mp,mbtn)});
+document.getElementById('vsel').addEventListener('change',e=>{const v=itv[+e.target.value];if(v){voice=v;VS.uri=v.voiceURI;saveVS()}});
+if(!canSpeak){document.getElementById('vnone').hidden=false}
+
+const sn=document.getElementById('snow');
+sn.innerHTML=Array.from({length:40},()=>{const s=(2+Math.random()*5).toFixed(1);return`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${s}px;height:${s}px;animation-duration:${(8+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s"></i>`}).join('');
+view();
+}
+</script>
+
+</body>
+</html>
